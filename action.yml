@@ -1,0 +1,51 @@
+name: 'Monitor ADO Pipeline'
+description: 'Polls an Azure DevOps pipeline run until completion'
+inputs:
+  ado_org:
+    required: false
+    default: 'hmcts-cpp'
+    description: 'Azure DevOps organisation name'
+  ado_project:
+    required: false
+    default: 'cpp-apps'
+    description: 'Azure DevOps project name'
+  pipeline_id:
+    required: true
+    description: 'ID of the ADO pipeline'
+  run_id:
+    required: true
+    description: 'Run ID returned by trigger-ado-pipeline'
+  ado_pat:
+    required: true
+    description: 'Azure DevOps PAT'
+  poll_interval:
+    required: false
+    default: '30'
+    description: 'Seconds between status checks'
+  timeout:
+    required: false
+    default: '1800'
+    description: 'Max seconds to wait (default 30 min)'
+  api_version:
+    required: false
+    default: '7.0'
+    description: 'Azure DevOps API version'
+outputs:
+  result:
+    description: 'Pipeline result (succeeded/failed/canceled)'
+    value: ${{ steps.monitor.outputs.result }}
+runs:
+  using: "composite"
+  steps:
+    - id: monitor
+      run: python3 ${{ github.action_path }}/monitor_pipeline.py
+      shell: bash
+      env:
+        INPUT_ADO_ORG: ${{ inputs.ado_org }}
+        INPUT_ADO_PROJECT: ${{ inputs.ado_project }}
+        INPUT_PIPELINE_ID: ${{ inputs.pipeline_id }}
+        INPUT_RUN_ID: ${{ inputs.run_id }}
+        INPUT_ADO_PAT: ${{ inputs.ado_pat }}
+        INPUT_POLL_INTERVAL: ${{ inputs.poll_interval }}
+        INPUT_TIMEOUT: ${{ inputs.timeout }}
+        INPUT_API_VERSION: ${{ inputs.api_version }}
